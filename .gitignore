@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# Environment & Secrets
+.env
+*.pem
+*.ppk
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+tfplan
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

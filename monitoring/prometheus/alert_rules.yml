@@ -1,0 +1,38 @@
+groups:
+  - name: ai_alert_monitor_rules
+    rules:
+      - alert: AppDown
+        expr: up{job="ai-alert-monitor"} == 0
+        for: 20s
+        labels:
+          severity: critical
+        annotations:
+          summary: "FastAPI application target is DOWN"
+          description: "Prometheus cannot scrape ai-alert-monitor (app:8000) for more than 20 seconds."
+
+      - alert: HighErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{job="ai-alert-monitor",status_code=~"5.."}[1m]))
+            /
+            clamp_min(sum(rate(http_requests_total{job="ai-alert-monitor"}[1m])), 0.001)
+          ) > 0.05
+        for: 20s
+        labels:
+          severity: critical
+        annotations:
+          summary: "High HTTP 5xx error rate detected (> 5%)"
+          description: "More than 5% of requests to ai-alert-monitor returned 5xx errors over the last 1 minute."
+
+      - alert: HighLatency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(http_request_duration_seconds_bucket{job="ai-alert-monitor"}[1m])) by (le)
+          ) > 0.8
+        for: 20s
+        labels:
+          severity: warning
+        annotations:
+          summary: "High p95 request latency (> 0.8s)"
+          description: "95th percentile request latency on ai-alert-monitor exceeded 0.8 seconds for 20 seconds."

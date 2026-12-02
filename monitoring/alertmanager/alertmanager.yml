@@ -1,0 +1,15 @@
+global:
+  resolve_timeout: 1m
+
+route:
+  receiver: "ai-webhook"
+  group_by: ["alertname", "severity"]
+  group_wait: 5s
+  group_interval: 15s
+  repeat_interval: 2m
+
+receivers:
+  - name: "ai-webhook"
+    webhook_configs:
+      - url: "http://app:8000/alert-webhook"
+        send_resolved: true

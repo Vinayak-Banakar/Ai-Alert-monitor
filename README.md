@@ -101,7 +101,8 @@ flowchart LR
 ### CI/CD pipeline (GitHub Actions)
 Every push runs **Lint → Test → Scan → Build → Deploy**. The first runs failed on config and lint errors; later runs are green.
 
-![GitHub Actions](docs/screenshots/1796216568335_image.png)
+![GitHub Actions](/docs/screenshots
+/Screenshot 2026-12-02 180840.png)
 
 ### Grafana dashboard
 Auto-provisioned dashboard showing service uptime, request rate per endpoint, 5xx error rate and p95 latency.

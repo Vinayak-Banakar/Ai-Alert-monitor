@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Alert Monitor — SRE Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <div class="max-w-6xl mx-auto px-6 py-8">
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-6">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-white">AI Alert Monitor</h1>
+        <p class="text-sm text-slate-400">Prometheus + Alertmanager + Gemini Automated SRE Triage</p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs font-medium">
+        <a id="link-grafana" href="#" target="_blank" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">Grafana (:3000)</a>
+        <a id="link-prom" href="#" target="_blank" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">Prometheus (:9090)</a>
+        <a id="link-am" href="#" target="_blank" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">Alertmanager (:9093)</a>
+        <a href="/docs" target="_blank" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white">Swagger API</a>
+      </div>
+    </header>
+
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4 my-6">
+      <div class="p-5 rounded-xl bg-slate-900 border border-slate-800">
+        <div class="text-xs uppercase tracking-wider text-slate-400">Service Health</div>
+        <div id="health-status" class="mt-2 text-xl font-semibold text-emerald-400">Checking...</div>
+      </div>
+      <div class="p-5 rounded-xl bg-slate-900 border border-slate-800">
+        <div class="text-xs uppercase tracking-wider text-slate-400">Captured Incidents</div>
+        <div id="incident-count" class="mt-2 text-xl font-semibold text-white">0</div>
+      </div>
+      <div class="p-5 rounded-xl bg-slate-900 border border-slate-800">
+        <div class="text-xs uppercase tracking-wider text-slate-400">Chaos Testing</div>
+        <div class="mt-2 flex gap-2">
+          <button onclick="triggerBurst(15)" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-500 text-white">Simulate 500 Burst (15x)</button>
+          <button onclick="loadData()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">Refresh</button>
+        </div>
+        <div id="chaos-msg" class="mt-1.5 text-xs text-slate-400"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-lg font-semibold mb-3">Live Gemini AI Root-Cause Analyses</h2>
+      <div id="incidents-list" class="space-y-4">
+        <div class="p-6 rounded-xl bg-slate-900 border border-slate-800 text-sm text-slate-400">
+          No webhook incidents captured since last container restart. Click "Simulate 500 Burst (15x)" and wait ~45s for Alertmanager to fire.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const host = window.location.hostname;
+    document.getElementById("link-grafana").href = `http://${host}:3000`;
+    document.getElementById("link-prom").href = `http://${host}:9090/alerts`;
+    document.getElementById("link-am").href = `http://${host}:9093`;
+
+    async function triggerBurst(count) {
+      const msg = document.getElementById("chaos-msg");
+      msg.textContent = `Sending ${count} errors over 30s...`;
+      for (let i = 0; i < count; i++) {
+        fetch("/simulate-error").catch(() => {});
+        await new Promise(r => setTimeout(r, 2000));
+      }
+      msg.textContent = "Burst sent! Wait ~25s for Prometheus + Alertmanager + Gemini.";
+    }
+
+    async function loadData() {
+      try {
+        const h = await fetch("/health").then(r => r.json());
+        const el = document.getElementById("health-status");
+        el.textContent = h.status === "healthy" ? "Healthy (200 OK)" : h.status;
+      } catch {
+        document.getElementById("health-status").textContent = "Unreachable";
+      }
+
+      try {
+        const data = await fetch("/api/incidents").then(r => r.json());
+        const items = data.incidents || [];
+        document.getElementById("incident-count").textContent = items.length;
+        const list = document.getElementById("incidents-list");
+        if (!items.length) return;
+        list.innerHTML = items.map(item => `
+          <div class="p-5 rounded-xl bg-slate-900 border ${item.status === 'firing' ? 'border-rose-500/50' : 'border-emerald-500/40'}">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 text-xs font-bold uppercase rounded ${item.status === 'firing' ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">${item.status}</span>
+                <span class="font-semibold text-white">${(item.alerts || []).join(", ") || "Alert"}</span>
+              </div>
+              <div class="text-xs text-slate-400">Model: <span class="text-indigo-300 font-mono">${item.model || "fallback"}</span> • ${item.received_at}</div>
+            </div>
+            <pre class="whitespace-pre-wrap text-sm text-slate-200 font-sans leading-relaxed">${item.analysis}</pre>
+          </div>
+        `).join("");
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    loadData();
+    setInterval(loadData, 5000);
+  </script>
+</body>
+</html>

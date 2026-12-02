@@ -26,7 +26,7 @@ def build_prompt(alerts: List[Dict[str, Any]]) -> str:
         starts_at = alert.get("startsAt", "unknown")
         lines.append(
             f"- Alert #{idx}: status={status}, labels={labels}, "
-            f"annotations={annotations}, startsAt={startsAt}"
+            f"annotations={annotations}, startsAt={starts_at}"
         )
     return "\n".join(lines)
 

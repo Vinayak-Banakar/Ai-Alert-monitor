@@ -101,32 +101,25 @@ flowchart LR
 ### CI/CD pipeline (GitHub Actions)
 Every push runs **Lint → Test → Scan → Build → Deploy**. The first runs failed on config and lint errors; later runs are green.
 
-![GitHub Actions](/docs/screenshots
-/Screenshot 2026-12-02 180840.png)
+<!-- Add after uploading: ![GitHub Actions](docs/screenshots/YOUR_FILE_NAME.png) -->
 
 ### Grafana dashboard
 Auto-provisioned dashboard showing service uptime, request rate per endpoint, 5xx error rate and p95 latency.
 
-![Grafana Dashboard](docs/screenshots/Screenshot_2026-12-02_180840.png)
+![Grafana Dashboard](docs/screenshots/Screenshot%202026-12-02%20180840.png)
 
 ### Application running on EC2
-![App Root](docs/screenshots/Screenshot_2026-12-02_182130.png)
+![App Root](docs/screenshots/Screenshot%202026-12-02%20182130.png)
 
 ### Prometheus targets
 Both the app (`app:8000`) and Prometheus itself are scraped and **UP**.
 
-![Prometheus Targets](docs/screenshots/Screenshot_2026-12-02_182000.png)
+![Prometheus Targets](docs/screenshots/Screenshot%202026-12-02%20182000.png)
 
 ### Prometheus alert rules
 Three rules loaded. `HighLatency` shown in **PENDING** state while latency exceeded the threshold.
 
-![Prometheus Alerts](docs/screenshots/Screenshot_2026-12-02_181909.png)
-
-### Docker images (local build)
-The application image is built from the multi-stage `Dockerfile`, and the monitoring stack runs on pinned versions of the official images.
-
-![Docker Images](docs/screenshots/1796216686549_image.png)
-
+![Prometheus Alerts](docs/screenshots/Screenshot%202026-12-02%20181909.png)
 | Image | Tag | Size |
 |---|---|---|
 | `vinayak0910/ai-alert-monitor` | `local` | ~308 MB |

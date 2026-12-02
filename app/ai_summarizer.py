@@ -66,7 +66,7 @@ def summarize_alerts(alerts: List[Dict[str, Any]]) -> Dict[str, Any]:
 
     prompt = build_prompt(alerts)
     candidate_models = list(
-        dict.fromkeys([primary_model, "gemini-3.5-flash", "gemini-2.5-flash-lite"])
+        dict.fromkeys([primary_model, "gemini-3.5-flash", "gemini-3.5-flash-lite"])
     )
 
     last_error = "unknown error"
